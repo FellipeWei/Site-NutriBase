@@ -1,14 +1,35 @@
 {% extends 'base.html' %}
+{% block title %}Painel{% endblock %}
 {% block content %}
-    <div class="card text-center dashboard-content"> 
-        
-        <h1 class="greeting-title">Olá, {{ session.get('user_name') }}</h1>
-        
-        <p class="stats-text">Total de pacientes cadastrados: <strong>{{ total_pacientes }}</strong></p>
-        
-        <p>
-            <a class="btn" href="{{ url_for('pacientes.listar_pacientes') }}">Ver Pacientes</a>
-        </p>
-        
+<div class="page-head">
+    <div>
+        <span class="eyebrow">Painel</span>
+        <h1>Olá, {{ session.get('user_name') }}</h1>
+        <p>Veja seus pacientes ou comece uma nova ficha.</p>
     </div>
+    <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo paciente</a>
+</div>
+
+<div class="dash-grid">
+    <div class="stat stat-feature">
+        <span class="label">Pacientes cadastrados</span>
+        <span class="value">{{ total_pacientes }}</span>
+    </div>
+    <a class="quick-link" href="{{ url_for('pacientes.listar_pacientes') }}">
+        <span class="ico"><i class="bi bi-people" aria-hidden="true"></i></span>
+        <div>
+            <h2>Ver pacientes</h2>
+            <p>Edite fichas e abra o histórico de avaliações.</p>
+        </div>
+        <i class="bi bi-arrow-right go" aria-hidden="true"></i>
+    </a>
+    <a class="quick-link" href="{{ url_for('pacientes.novo_paciente') }}">
+        <span class="ico"><i class="bi bi-person-plus" aria-hidden="true"></i></span>
+        <div>
+            <h2>Cadastrar paciente</h2>
+            <p>Dados pessoais, objetivo e histórico clínico.</p>
+        </div>
+        <i class="bi bi-arrow-right go" aria-hidden="true"></i>
+    </a>
+</div>
 {% endblock %}

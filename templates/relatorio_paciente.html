@@ -1,100 +1,61 @@
 {% extends 'base.html' %}
+{% from '_macros.html' import n, risco %}
+{% block title %}Relatório de {{ paciente.nome }}{% endblock %}
 {% block content %}
-<div class="card report-card">
-    
-    <h2 class="section-title">Relatório Detalhado - Avaliação de {{ paciente.nome }}</h2>
-    <p class="text-muted text-end">Data da Avaliação: {{ avaliacao.data.strftime('%d/%m/%Y %H:%M') }}</p>
-    
-    <div class="row g-4 mt-3">
-        
-        <!-- COLUNA DE MÉTRICAS CHAVE (IMC, RCE, RCQ) -->
-        <div class="col-lg-6">
-            <div class="card p-4 h-100 summary-block">
-                <h4 style="color: var(--primary-blue);">Métricas de Risco Metabólico</h4>
-                <hr>
+<a class="back-link no-print" href="{{ url_for('avaliacoes.listar_avaliacoes', paciente_id=paciente.id) }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Histórico de {{ paciente.nome }}</a>
 
-                <div class="metric-item">
-                    <h5>IMC (Índice de Massa Corporal)</h5>
-                    <p class="result-value">{{ avaliacao.imc }}</p>
-                    <p class="result-classification">Risco de Comorbidade: <strong>{{ avaliacao.classificacao_imc_risco }}</strong></p>
-                </div>
-                
-                <div class="metric-item mt-4">
-                    <h5>Relação Cintura/Estatura (RCE)</h5>
-                    <p class="result-value">{{ avaliacao.rce }}</p>
-                    <p class="result-classification">Resultado: <strong>{{ avaliacao.classificacao_rce }}</strong></p>
-                </div>
-
-                <div class="metric-item mt-4">
-                    <h5>Relação Cintura/Quadril (RCQ)</h5>
-                    <!-- 🔑 NOTA: RCQ precisa do sexo do paciente para a classificação -->
-                    <p class="result-value">{{ avaliacao.rcq }}</p>
-                    <p class="result-classification">Resultado: 
-                        <strong>{{ avaliacao.classificacao_rcq(paciente.sexo) }}</strong>
-                    </p>
-                </div>
-            </div>
-        </div>
-        
-        <!-- COLUNA DE DOBRAS E COMPOSIÇÃO (Placeholder para Futuro %GC) -->
-        <div class="col-lg-6">
-             <div class="card p-4 h-100 composition-block">
-                <h4 style="color: var(--primary-blue);">Avaliação da Composição Corporal</h4>
-                <hr>
-                
-                <p>Este sistema está pronto para calcular a **%Massa Gorda** e **%Massa Magra**, mas o cálculo complexo (%GC) ainda precisa de uma fórmula de regressão (ex: Faulkner, 7 Dobras, etc.).</p>
-                
-                <div class="metric-item mt-4">
-                    <h5>Índice de Distribuição de Gordura (DCP/DCC)</h5>
-                    <p class="result-value">{{ avaliacao.idc_dcp_dcc }}</p>
-                    <p class="result-classification">Distribuição: <strong>{{ avaliacao.classificacao_idc() }}</strong></p>
-                </div>
-
-                <h5 class="mt-4">Dobras Registradas (mm)</h5>
-                <p>Tricipital + Bicipital (Periféricas): {{ avaliacao.soma_dobras_perifericas }}</p>
-                <p>Subescapular + Supra-ilíaca (Centrais): {{ avaliacao.soma_dobras_centrais }}</p>
-             </div>
-        </div>
-        
+<div class="report-head">
+    <div>
+        <span class="eyebrow">Relatório de avaliação</span>
+        <h1>{{ paciente.nome }}</h1>
+        <p>Avaliação de {{ avaliacao.data.strftime('%d/%m/%Y') }} às {{ avaliacao.data.strftime('%H:%M') }}{% if paciente.sexo %} · {{ paciente.sexo }}{% endif %}</p>
     </div>
-
-    <!-- OBSERVAÇÕES -->
-    <div class="card mt-4">
-        <h4 style="color: var(--primary-blue);">Observações da Avaliação</h4>
-        <p>{{ avaliacao.observacoes or 'Nenhuma observação registrada.' }}</p>
-    </div>
-
-    <p class="mt-4">
-        <a class="btn btn-secondary" href="{{ url_for('avaliacoes.listar_avaliacoes', paciente_id=paciente.id) }}">Voltar ao Histórico</a>
-        <button onclick="window.print()" class="btn">Imprimir Relatório</button>
-    </p>
+    <button type="button" onclick="window.print()" class="btn no-print"><i class="bi bi-printer" aria-hidden="true"></i> Imprimir relatório</button>
 </div>
 
-<style>
-    /* Estilos específicos para o relatório */
-    .report-card {
-        max-width: 900px;
-        margin: 40px auto;
-        padding: 50px;
-    }
-    .result-value {
-        font-size: 2rem;
-        font-weight: 700;
-        color: var(--primary-blue);
-        margin-bottom: 5px;
-    }
-    /* Oculta botões e navegação ao imprimir */
-    @media print {
-        .topbar, .footer, .btn-secondary, button {
-            display: none !important;
-        }
-        .report-card {
-            box-shadow: none;
-            border: none;
-            margin: 0;
-            padding: 0;
-            max-width: none;
-        }
-    }
-</style>
+<section aria-labelledby="risco-title">
+    <h2 id="risco-title" class="sr-only">Métricas de risco metabólico</h2>
+    <div class="metrics">
+        <div class="metric">
+            <span class="label">IMC · Índice de Massa Corporal</span>
+            <span class="value">{{ n(avaliacao.imc) }}<small>kg/m²</small></span>
+            {{ risco(avaliacao.classificacao_imc_risco) }}
+        </div>
+        <div class="metric">
+            <span class="label">RCE · Relação Cintura/Estatura</span>
+            <span class="value">{{ n(avaliacao.rce) }}</span>
+            {{ risco(avaliacao.classificacao_rce) }}
+        </div>
+        <div class="metric">
+            <span class="label">RCQ · Relação Cintura/Quadril</span>
+            <span class="value">{{ n(avaliacao.rcq) }}</span>
+            {{ risco(avaliacao.classificacao_rcq(paciente.sexo)) }}
+        </div>
+        <div class="metric">
+            <span class="label">DCP/DCC · Distribuição de gordura</span>
+            <span class="value">{{ n(avaliacao.idc_dcp_dcc) }}</span>
+            <span class="tag">{{ avaliacao.classificacao_idc() }}</span>
+        </div>
+    </div>
+</section>
+
+<section class="section-block" aria-labelledby="medidas-title">
+    <h2 id="medidas-title">Medidas registradas</h2>
+    <dl class="measures">
+        <div><dt>Peso</dt><dd>{{ n(avaliacao.peso, 1) }} kg</dd></div>
+        <div><dt>Estatura</dt><dd>{{ n(avaliacao.altura, 1) }} cm</dd></div>
+        <div><dt>Dobras periféricas</dt><dd>{{ n(avaliacao.soma_dobras_perifericas, 1) }} mm</dd></div>
+        <div><dt>Dobras centrais</dt><dd>{{ n(avaliacao.soma_dobras_centrais, 1) }} mm</dd></div>
+        <div><dt>Cintura</dt><dd>{{ n(avaliacao.perim_cintura, 1) }}{% if avaliacao.perim_cintura is not none %} cm{% endif %}</dd></div>
+        <div><dt>Quadril</dt><dd>{{ n(avaliacao.perim_quadril, 1) }}{% if avaliacao.perim_quadril is not none %} cm{% endif %}</dd></div>
+        <div><dt>Pescoço</dt><dd>{{ n(avaliacao.perim_pescoco, 1) }}{% if avaliacao.perim_pescoco is not none %} cm{% endif %}</dd></div>
+        <div><dt>Braço</dt><dd>{{ n(avaliacao.perim_braco, 1) }}{% if avaliacao.perim_braco is not none %} cm{% endif %}</dd></div>
+    </dl>
+    <p class="muted" style="margin-top:12px; font-size:.9rem">Periféricas: tricipital + bicipital. Centrais: subescapular + supra-ilíaca. O cálculo de %GC ainda depende de uma fórmula de regressão (ex.: Faulkner).</p>
+</section>
+
+<section class="section-block" aria-labelledby="obs-title">
+    <h2 id="obs-title">Observações</h2>
+    <div class="note"><p>{{ avaliacao.observacoes or 'Nenhuma observação registrada.' }}</p></div>
+</section>
 {% endblock %}

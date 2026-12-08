@@ -1,29 +1,56 @@
 {% extends 'base.html' %}
+{% block title %}Pacientes{% endblock %}
 {% block content %}
-    <div class="card">
-        <h2>Pacientes</h2>
-        <p><a class="btn" href="{{ url_for('pacientes.novo_paciente') }}">Adicionar Novo Paciente</a></p>
-        {% if pacientes %}
-            <table class="table">
-                <thead><tr><th>Nome</th><th>Contato</th><th>Opções</th></tr></thead>
-                <tbody>
-                {% for p in pacientes %}
-                    <tr>
-                        <td>{{ p.nome }}</td>
-                        <td>{{ p.contato or '-' }}</td>
-                        <td>
-                            <a href="{{ url_for('pacientes.editar_paciente', id=p.id) }}">Editar</a> |
-                            <form method="post" action="{{ url_for('pacientes.excluir_paciente', id=p.id) }}" style="display:inline" onsubmit="return confirm('Excluir paciente?')">
-                                <button class="link" type="submit">Excluir</button>
-                            </form> |
-                            <a href="{{ url_for('avaliacoes.listar_avaliacoes', paciente_id=p.id) }}">Avaliações</a>
-                        </td>
-                    </tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        {% else %}
-            <p>Nenhum paciente cadastrado.</p>
-        {% endif %}
+<div class="page-head">
+    <div>
+        <h1>Pacientes</h1>
+        <p>{{ pacientes|length }} {{ 'paciente' if pacientes|length == 1 else 'pacientes' }} na sua lista.</p>
     </div>
+    <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}"><i class="bi bi-plus-lg" aria-hidden="true"></i> Novo paciente</a>
+</div>
+
+{% if pacientes %}
+<div class="table-wrap">
+    <table class="data-table">
+        <thead>
+            <tr><th scope="col">Nome</th><th scope="col" class="hide-sm">Contato</th><th scope="col" class="hide-sm">Objetivo</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
+        </thead>
+        <tbody>
+        {% for p in pacientes %}
+            {% set partes = p.nome.split() %}
+            <tr>
+                <td>
+                    <a class="patient-link" href="{{ url_for('avaliacoes.listar_avaliacoes', paciente_id=p.id) }}">
+                        <span class="avatar" aria-hidden="true">{{ (partes[0][0] ~ (partes[-1][0] if partes|length > 1 else ''))|upper }}</span>
+                        <span class="cell-main">{{ p.nome }}</span>
+                    </a>
+                </td>
+                <td class="hide-sm">{{ p.contato or '—' }}</td>
+                <td class="muted hide-sm">{{ p.objetivo or '—' }}</td>
+                <td class="actions">
+                    <a class="btn btn-sm btn-secondary" href="{{ url_for('avaliacoes.listar_avaliacoes', paciente_id=p.id) }}">
+                        <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i><span class="label-text">Avaliações</span>
+                    </a>
+                    <a class="btn btn-sm btn-ghost btn-icon" href="{{ url_for('pacientes.editar_paciente', id=p.id) }}" aria-label="Editar {{ p.nome }}" title="Editar">
+                        <i class="bi bi-pencil" aria-hidden="true"></i>
+                    </a>
+                    <form method="post" action="{{ url_for('pacientes.excluir_paciente', id=p.id) }}" onsubmit="return confirm('Excluir este paciente?')">
+                        <button class="btn btn-sm btn-danger btn-icon" type="submit" aria-label="Excluir {{ p.nome }}" title="Excluir">
+                            <i class="bi bi-trash3" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="empty">
+    <i class="bi bi-people" aria-hidden="true"></i>
+    <h3>Nenhum paciente ainda</h3>
+    <p>Cadastre o primeiro paciente para começar a registrar avaliações.</p>
+    <a class="btn" href="{{ url_for('pacientes.novo_paciente') }}">Cadastrar paciente</a>
+</div>
+{% endif %}
 {% endblock %}

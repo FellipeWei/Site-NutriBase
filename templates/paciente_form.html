@@ -1,25 +1,51 @@
 {% extends 'base.html' %}
+{% block title %}{{ 'Editar paciente' if paciente else 'Novo paciente' }}{% endblock %}
 {% block content %}
-    <div class="card">
-        <h2>{{ paciente and 'Editar Paciente' or 'Novo Paciente' }}</h2>
-        <form method="post">
-            <label>Nome</label>
-            <input type="text" name="nome" value="{{ paciente.nome if paciente else '' }}" required>
-            <label>Data de Nascimento</label>
-            <input type="date" name="data_nascimento" value="{{ paciente.data_nascimento if paciente else '' }}">
-            <label>Sexo</label>
-            <select name="sexo">
-                <option value="">--</option>
-                <option value="Masculino" {% if paciente and paciente.sexo=='Masculino' %}selected{% endif %}>Masculino</option>
-                <option value="Feminino" {% if paciente and paciente.sexo=='Feminino' %}selected{% endif %}>Feminino</option>
-            </select>
-            <label>Contato</label>
-            <input type="text" name="contato" value="{{ paciente.contato if paciente else '' }}">
-            <label>Objetivo</label>
-            <input type="text" name="objetivo" value="{{ paciente.objetivo if paciente else '' }}">
-            <label>Histórico</label>
-            <textarea name="historico">{{ paciente.historico if paciente else '' }}</textarea>
-            <button class="btn" type="submit">Salvar</button>
-        </form>
+<a class="back-link" href="{{ url_for('pacientes.listar_pacientes') }}"><i class="bi bi-arrow-left" aria-hidden="true"></i> Pacientes</a>
+<div class="page-head">
+    <div>
+        <h1>{{ 'Editar paciente' if paciente else 'Novo paciente' }}</h1>
+        <p>{{ 'Atualize a ficha de ' ~ paciente.nome ~ '.' if paciente else 'Só o nome é obrigatório; o resto pode vir depois.' }}</p>
     </div>
+</div>
+
+<div class="panel" style="max-width: 820px;">
+    <form method="post">
+        <div class="form-grid">
+            <div class="field span-all">
+                <label for="nome">Nome completo <span class="req" aria-hidden="true">*</span></label>
+                <input id="nome" type="text" name="nome" autocomplete="off" value="{{ paciente.nome if paciente else '' }}" required>
+            </div>
+            <div class="field">
+                <label for="data_nascimento">Data de nascimento</label>
+                <input id="data_nascimento" type="date" name="data_nascimento" value="{{ paciente.data_nascimento if paciente else '' }}">
+            </div>
+            <div class="field">
+                <label for="sexo">Sexo</label>
+                <select id="sexo" name="sexo">
+                    <option value="">Selecione…</option>
+                    <option value="Masculino" {% if paciente and paciente.sexo=='Masculino' %}selected{% endif %}>Masculino</option>
+                    <option value="Feminino" {% if paciente and paciente.sexo=='Feminino' %}selected{% endif %}>Feminino</option>
+                </select>
+                <span class="hint">Usado na classificação da RCQ.</span>
+            </div>
+            <div class="field">
+                <label for="contato">Contato</label>
+                <input id="contato" type="text" name="contato" autocomplete="off" placeholder="Telefone ou e-mail…" value="{{ paciente.contato if paciente else '' }}">
+            </div>
+            <div class="field">
+                <label for="objetivo">Objetivo</label>
+                <input id="objetivo" type="text" name="objetivo" placeholder="Ex.: ganho de massa magra…" value="{{ paciente.objetivo if paciente else '' }}">
+            </div>
+            <div class="field span-all">
+                <label for="historico">Histórico clínico</label>
+                <textarea id="historico" name="historico" placeholder="Doenças, medicamentos, alergias, rotina…">{{ paciente.historico if paciente else '' }}</textarea>
+            </div>
+        </div>
+        <div class="form-actions">
+            <button class="btn" type="submit">{{ 'Salvar alterações' if paciente else 'Cadastrar paciente' }}</button>
+            <a class="btn btn-ghost" href="{{ url_for('pacientes.listar_pacientes') }}">Cancelar</a>
+        </div>
+    </form>
+</div>
 {% endblock %}

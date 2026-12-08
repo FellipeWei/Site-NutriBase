@@ -29,7 +29,13 @@
             </div>
         </div>
 
-        <div class="app-frame enter-late" aria-hidden="true">
+        <div class="hero-visual" aria-hidden="true">
+        <div class="float-chip chip-a"><i class="bi bi-graph-down-arrow"></i> −2,3 kg desde a última consulta</div>
+        <div class="float-chip chip-b"><i class="bi bi-printer"></i> Relatório pronto</div>
+        <div class="float-icon icon-a"><i class="bi bi-apple"></i></div>
+        <div class="float-icon icon-b"><i class="bi bi-heart-pulse"></i></div>
+        <div class="float-icon icon-c"><i class="bi bi-droplet"></i></div>
+        <div class="app-frame">
             <div class="app-bar"><i></i><i></i><i></i><span>nutribase / avaliações</span></div>
             <div class="app-body">
                 <div class="app-patient">
@@ -46,13 +52,31 @@
                     <svg viewBox="0 0 400 96" preserveAspectRatio="none">
                         <path class="area" d="M8 14 L84 26 L160 34 L236 52 L312 62 L392 76 L392 96 L8 96 Z"/>
                         <path class="line" d="M8 14 L84 26 L160 34 L236 52 L312 62 L392 76"/>
+                        <circle class="pulse" cx="392" cy="76" r="4.5"/>
                         <circle class="dot" cx="392" cy="76" r="4.5"/>
                     </svg>
                 </div>
             </div>
         </div>
+        </div>
     </div>
 </section>
+
+<div class="marquee" aria-hidden="true">
+    <div class="marquee-track">
+        {% for _ in range(2) %}
+        <div class="marquee-group">
+            <span>IMC</span><i class="bi bi-asterisk"></i>
+            <span>Relação cintura/estatura</span><i class="bi bi-asterisk"></i>
+            <span>Relação cintura/quadril</span><i class="bi bi-asterisk"></i>
+            <span>Dobras cutâneas</span><i class="bi bi-asterisk"></i>
+            <span>Perímetros</span><i class="bi bi-asterisk"></i>
+            <span>Histórico do paciente</span><i class="bi bi-asterisk"></i>
+            <span>Relatório para imprimir</span><i class="bi bi-asterisk"></i>
+        </div>
+        {% endfor %}
+    </div>
+</div>
 
 <section class="band band-alt" aria-labelledby="calc-title">
     <div class="wrap">
@@ -92,6 +116,7 @@
             <span class="eyebrow">Como funciona</span>
             <h2 id="steps-title">Da primeira consulta ao relatório em três passos.</h2>
         </div>
+        <div class="steps-line" aria-hidden="true"><span></span></div>
         <ol class="steps">
             <li>
                 <h3>Cadastre o paciente</h3>
@@ -128,7 +153,7 @@
             </div>
             <p class="muted">Desenvolvido como trabalho acadêmico, unindo tecnologia da informação e ciência da nutrição.</p>
         </div>
-        <div class="team-photo">
+        <div class="team-photo" data-parallax>
             <img src="{{ url_for('static', filename='devs_team_web.jpg') }}"
                  alt="Fellipe e Giovanna, desenvolvedores do NutriBase"
                  width="960" height="1280" loading="lazy">

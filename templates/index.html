@@ -32,9 +32,9 @@
         <div class="hero-visual" aria-hidden="true">
         <div class="float-chip chip-a"><i class="bi bi-graph-down-arrow"></i> −2,3 kg desde a última consulta</div>
         <div class="float-chip chip-b"><i class="bi bi-printer"></i> Relatório pronto</div>
-        <div class="float-icon icon-a"><i class="bi bi-apple"></i></div>
-        <div class="float-icon icon-b"><i class="bi bi-heart-pulse"></i></div>
-        <div class="float-icon icon-c"><i class="bi bi-droplet"></i></div>
+        <div class="float-icon icon-a"><span class="fi" data-fruta="maca"></span></div>
+        <div class="float-icon icon-b"><span class="fi" data-fruta="melancia"></span></div>
+        <div class="float-icon icon-c"><span class="fi" data-fruta="limao"></span></div>
         <div class="app-frame">
             <div class="app-bar"><i></i><i></i><i></i><span>nutribase / avaliações</span></div>
             <div class="app-body">
@@ -66,13 +66,13 @@
     <div class="marquee-track">
         {% for _ in range(2) %}
         <div class="marquee-group">
-            <span>IMC</span><i class="bi bi-asterisk"></i>
-            <span>Relação cintura/estatura</span><i class="bi bi-asterisk"></i>
-            <span>Relação cintura/quadril</span><i class="bi bi-asterisk"></i>
-            <span>Dobras cutâneas</span><i class="bi bi-asterisk"></i>
-            <span>Perímetros</span><i class="bi bi-asterisk"></i>
-            <span>Histórico do paciente</span><i class="bi bi-asterisk"></i>
-            <span>Relatório para imprimir</span><i class="bi bi-asterisk"></i>
+            <span>IMC</span><span class="mq-fruta" data-fruta="melancia"></span>
+            <span>Relação cintura/estatura</span><span class="mq-fruta" data-fruta="maca"></span>
+            <span>Relação cintura/quadril</span><span class="mq-fruta" data-fruta="laranja"></span>
+            <span>Dobras cutâneas</span><span class="mq-fruta" data-fruta="morango"></span>
+            <span>Perímetros</span><span class="mq-fruta" data-fruta="abacate"></span>
+            <span>Histórico do paciente</span><span class="mq-fruta" data-fruta="cereja"></span>
+            <span>Relatório para imprimir</span><span class="mq-fruta" data-fruta="kiwi"></span>
         </div>
         {% endfor %}
     </div>
@@ -116,7 +116,10 @@
             <span class="eyebrow">Como funciona</span>
             <h2 id="steps-title">Da primeira consulta ao relatório em três passos.</h2>
         </div>
-        <div class="steps-line" aria-hidden="true"><span></span></div>
+        <div class="steps-track" aria-hidden="true">
+            <div class="steps-line"><span></span></div>
+            <span class="steps-roller" data-fruta="laranja"></span>
+        </div>
         <ol class="steps">
             <li>
                 <h3>Cadastre o paciente</h3>

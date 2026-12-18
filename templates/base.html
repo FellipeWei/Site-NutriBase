@@ -13,8 +13,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/ui.css') }}">
     <script>
         /* Esconde só os elementos da entrada até o GSAP assumir; se algo falhar, mostra tudo em 2,5 s. */
+        document.documentElement.classList.add('ui-js');
         (function (d) {
             if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
             d.documentElement.classList.add('js-anim');
@@ -36,18 +38,42 @@
 
             <nav class="nav" aria-label="Principal">
                 {% if session.get('user_id') %}
+                <button type="button" class="ui-command-trigger" data-command-open aria-label="Buscar pacientes e páginas" aria-haspopup="dialog">
+                    <i class="bi bi-search" aria-hidden="true"></i><span class="label">Buscar</span>
+                    <span class="ui-kbd"><span data-mod>Ctrl</span>&nbsp;K</span>
+                </button>
                 <a href="{{ url_for('usuarios.dashboard') }}" {% if ep == 'usuarios.dashboard' %}aria-current="page"{% endif %}>Painel</a>
                 <a href="{{ url_for('pacientes.listar_pacientes') }}" {% if ep.startswith('pacientes.') or ep.startswith('avaliacoes.') %}aria-current="page"{% endif %}>Pacientes</a>
-                <a href="{{ url_for('usuarios.logout') }}">Sair</a>
+                {% set nome = session.get('user_name') or 'Conta' %}
+                {% set partes_nome = nome.split() %}
+                <div class="ui-menu">
+                    <button type="button" class="ui-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-conta">
+                        <span class="avatar" aria-hidden="true">{{ (partes_nome[0][0] ~ (partes_nome[-1][0] if partes_nome|length > 1 else ''))|upper }}</span>
+                        <span class="name">{{ partes_nome[0] }}</span>
+                        <i class="bi bi-chevron-down" aria-hidden="true"></i>
+                        <span class="sr-only">Menu da conta</span>
+                    </button>
+                    <div class="ui-menu-content" id="menu-conta" role="menu" aria-label="Conta" hidden>
+                        <div class="ui-menu-label"><strong>{{ nome }}</strong><span>Nutricionista</span></div>
+                        <hr class="ui-separator">
+                        <a class="ui-menu-item" role="menuitem" tabindex="-1" href="{{ url_for('usuarios.dashboard') }}"><i class="bi bi-grid" aria-hidden="true"></i>Painel</a>
+                        <a class="ui-menu-item" role="menuitem" tabindex="-1" href="{{ url_for('pacientes.novo_paciente') }}"><i class="bi bi-person-plus" aria-hidden="true"></i>Novo paciente</a>
+                        <a class="ui-menu-item" role="menuitemcheckbox" aria-checked="{{ 'true' if g.theme == 'dark' else 'false' }}" tabindex="-1" href="{{ url_for('toggle_theme') }}">
+                            <i class="bi bi-moon" aria-hidden="true"></i>Tema escuro
+                            <span class="ui-switch" aria-hidden="true" aria-checked="{{ 'true' if g.theme == 'dark' else 'false' }}"></span>
+                        </a>
+                        <hr class="ui-separator">
+                        <a class="ui-menu-item ui-menu-item-danger" role="menuitem" tabindex="-1" href="{{ url_for('usuarios.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</a>
+                    </div>
+                </div>
                 {% else %}
                 <a href="{{ url_for('usuarios.login_page') }}" {% if ep == 'usuarios.login_page' %}aria-current="page"{% endif %}>Entrar</a>
                 <a class="btn btn-sm" href="{{ url_for('usuarios.register_page') }}">Criar conta</a>
-                {% endif %}
-
-                <a href="{{ url_for('toggle_theme') }}" class="theme-toggle"
+                <a href="{{ url_for('toggle_theme') }}" class="theme-toggle" data-tooltip="{% if g.theme == 'dark' %}Tema claro{% else %}Tema escuro{% endif %}" data-tooltip-side="bottom"
                    aria-label="{% if g.theme == 'dark' %}Mudar para tema claro{% else %}Mudar para tema escuro{% endif %}">
                     {% if g.theme == 'dark' %}<i class="bi bi-sun" aria-hidden="true"></i>{% else %}<i class="bi bi-moon" aria-hidden="true"></i>{% endif %}
                 </a>
+                {% endif %}
             </nav>
         </div>
     </header>
@@ -70,6 +96,39 @@
         {% block content %}{% endblock %}
     </main>
 
+    {% if session.get('user_id') %}
+    <dialog class="ui-dialog ui-command" id="ui-command" aria-label="Buscar">
+        <div class="ui-command-input">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input type="text" role="combobox" aria-expanded="true" aria-controls="ui-command-list" aria-autocomplete="list"
+                   placeholder="Buscar paciente ou página…" aria-label="Buscar paciente ou página" autocomplete="off">
+        </div>
+        <div class="ui-command-list" id="ui-command-list" role="listbox" aria-label="Resultados">
+            {% if cmd_pacientes %}
+            <div class="ui-command-group" data-group="pac" role="presentation">Pacientes</div>
+            {% for p in cmd_pacientes %}
+            {% set pn = p.nome.split() %}
+            <a class="ui-command-item" role="option" id="cmd-p{{ p.id }}" data-group="pac" data-keywords="{{ p.objetivo or '' }}" href="{{ url_for('avaliacoes.listar_avaliacoes', paciente_id=p.id) }}">
+                <span class="avatar" aria-hidden="true">{{ (pn[0][0] ~ (pn[-1][0] if pn|length > 1 else ''))|upper }}</span>{{ p.nome }}
+            </a>
+            {% endfor %}
+            {% endif %}
+            <div class="ui-command-group" data-group="nav" role="presentation">Ir para</div>
+            <a class="ui-command-item" role="option" id="cmd-painel" data-group="nav" data-keywords="inicio dashboard" href="{{ url_for('usuarios.dashboard') }}"><i class="bi bi-grid" aria-hidden="true"></i>Painel</a>
+            <a class="ui-command-item" role="option" id="cmd-lista" data-group="nav" data-keywords="lista" href="{{ url_for('pacientes.listar_pacientes') }}"><i class="bi bi-people" aria-hidden="true"></i>Todos os pacientes</a>
+            <a class="ui-command-item" role="option" id="cmd-novo" data-group="nav" data-keywords="cadastrar criar adicionar" href="{{ url_for('pacientes.novo_paciente') }}"><i class="bi bi-person-plus" aria-hidden="true"></i>Novo paciente</a>
+            <a class="ui-command-item" role="option" id="cmd-tema" data-group="nav" data-keywords="escuro claro dark" href="{{ url_for('toggle_theme') }}"><i class="bi bi-circle-half" aria-hidden="true"></i>Alternar tema</a>
+            <a class="ui-command-item" role="option" id="cmd-sair" data-group="nav" data-keywords="logout" href="{{ url_for('usuarios.logout') }}"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sair</a>
+            <p class="ui-command-empty" hidden>Nada encontrado.</p>
+        </div>
+        <div class="ui-command-footer">
+            <span><span class="ui-kbd">↑</span><span class="ui-kbd">↓</span> navegar</span>
+            <span><span class="ui-kbd">Enter</span> abrir</span>
+            <span><span class="ui-kbd">Esc</span> fechar</span>
+        </div>
+    </dialog>
+    {% endif %}
+
     <footer class="footer">
         <div class="wrap footer-grid">
             <div class="footer-brand">
@@ -83,6 +142,7 @@
                 <h2>Navegação</h2>
                 <a href="{{ url_for('usuarios.dashboard') }}">Painel</a>
                 <a href="{{ url_for('pacientes.listar_pacientes') }}">Pacientes</a>
+                <a href="{{ url_for('componentes') }}">Componentes</a>
             </div>
             <div class="footer-col">
                 <h2>Contato</h2>
@@ -106,6 +166,7 @@
     <script src="{{ url_for('static', filename='vendor/gsap/Physics2DPlugin.min.js') }}" defer></script>
     <script src="{{ url_for('static', filename='vendor/gsap/Draggable.min.js') }}" defer></script>
     <script src="{{ url_for('static', filename='vendor/gsap/InertiaPlugin.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/ui.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/animacoes.js') }}" defer></script>
     <script src="{{ url_for('static', filename='js/frutas.js') }}" defer></script>
 </body>

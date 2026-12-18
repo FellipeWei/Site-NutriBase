@@ -96,8 +96,8 @@
         onToggle: function (self) { $('.topbar').classList.toggle('is-scrolled', self.isActive); }
     });
 
-    // mensagens (flash) caem do topo com um quique
-    gsap.from('.flash', { y: -24, autoAlpha: 0, scale: 0.96, stagger: 0.08, duration: 0.7, delay: 0.3, ease: 'back.out(1.8)' });
+    // mensagens (toasts) sobem do canto com um quique
+    gsap.fromTo('.flash', { y: 24, autoAlpha: 0, scale: 0.96 }, { y: 0, autoAlpha: 1, scale: 1, stagger: 0.08, duration: 0.7, delay: 0.3, ease: 'back.out(1.8)', clearProps: 'transform,opacity,visibility' });
 
     // cabeçalhos de página (painel, pacientes, avaliações, relatório)
     $$('.page-head, .report-head').forEach(function (head) {

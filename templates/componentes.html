@@ -1,0 +1,149 @@
+{% extends 'base.html' %}
+{% from '_macros.html' import risco %}
+{% block title %}Componentes{% endblock %}
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1>Componentes</h1>
+        <p>Os componentes do shadcn/ui refeitos em HTML, CSS e JavaScript puros, com as cores do NutriBase.</p>
+    </div>
+</div>
+
+<div class="ui-showcase">
+    <section class="ui-demo">
+        <h2>Button</h2>
+        <p>Primário, secundário, fantasma, destrutivo e só ícone.</p>
+        <div class="ui-demo-row">
+            <button class="btn" type="button">Salvar avaliação</button>
+            <button class="btn btn-secondary" type="button">Cancelar</button>
+            <button class="btn btn-ghost" type="button">Ver mais</button>
+            <button class="btn btn-danger" type="button">Excluir</button>
+            <button class="btn btn-secondary btn-icon btn-sm" type="button" aria-label="Editar" data-tooltip="Editar"><i class="bi bi-pencil" aria-hidden="true"></i></button>
+        </div>
+    </section>
+
+    <section class="ui-demo">
+        <h2>Badge</h2>
+        <p>As etiquetas de risco usam cor e texto juntos.</p>
+        <div class="ui-demo-row">
+            <span class="ui-badge">Novo</span>
+            <span class="ui-badge ui-badge-secondary">Retorno</span>
+            <span class="ui-badge ui-badge-outline">Hipertrofia</span>
+            <span class="ui-badge ui-badge-destructive">Atrasado</span>
+            {{ risco('Risco baixo') }}
+            {{ risco('Risco aumentado') }}
+            {{ risco('Risco elevado') }}
+        </div>
+    </section>
+
+    <section class="ui-demo">
+        <h2>Input</h2>
+        <p>Com unidade, com ícone e com erro.</p>
+        <div class="form-grid">
+            <div class="field">
+                <label for="demo-peso">Peso</label>
+                <div class="input-unit"><input id="demo-peso" type="number" inputmode="decimal" value="72.4" step="0.1"><span>kg</span></div>
+            </div>
+            <div class="field">
+                <label for="demo-busca">Buscar</label>
+                <div class="ui-input-icon"><i class="bi bi-search" aria-hidden="true"></i><input id="demo-busca" type="search" placeholder="Nome do paciente"></div>
+            </div>
+            <div class="field span-2">
+                <label for="demo-altura">Estatura</label>
+                <div class="input-unit"><input id="demo-altura" type="number" aria-invalid="true" aria-describedby="demo-altura-erro"><span>cm</span></div>
+                <span class="hint" id="demo-altura-erro" style="color:var(--danger)">Informe a estatura em centímetros, por exemplo 168.</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ui-demo">
+        <h2>Switch, Tooltip e Kbd</h2>
+        <p>Passe o mouse ou use Tab para ver as dicas.</p>
+        <div class="ui-demo-row" style="gap:20px">
+            <label style="display:inline-flex;gap:10px;align-items:center;cursor:pointer">
+                <button type="button" class="ui-switch" role="switch" aria-checked="true" aria-labelledby="sw-lbl"></button>
+                <span id="sw-lbl">Lembrete de retorno</span>
+            </label>
+            <button class="btn btn-secondary btn-sm" type="button" data-tooltip="Abre a ficha do paciente">Passe o mouse</button>
+            <span class="muted">Busca rápida: <span class="ui-kbd"><span data-mod>Ctrl</span>&nbsp;K</span></span>
+        </div>
+    </section>
+
+    <section class="ui-demo">
+        <h2>Dropdown menu</h2>
+        <p>Abre com clique, Enter ou setas; Esc fecha.</p>
+        <div class="ui-menu">
+            <button type="button" class="ui-menu-trigger" aria-haspopup="menu" aria-expanded="false" aria-controls="menu-demo" style="margin:0;padding:0 14px;border-radius:var(--r-sm)">
+                Ações do paciente <i class="bi bi-chevron-down" aria-hidden="true"></i>
+            </button>
+            <div class="ui-menu-content" id="menu-demo" role="menu" hidden>
+                <button type="button" class="ui-menu-item" role="menuitem" tabindex="-1"><i class="bi bi-clipboard2-pulse" aria-hidden="true"></i>Nova avaliação</button>
+                <button type="button" class="ui-menu-item" role="menuitem" tabindex="-1"><i class="bi bi-file-earmark-text" aria-hidden="true"></i>Último relatório</button>
+                <button type="button" class="ui-menu-item" role="menuitem" tabindex="-1"><i class="bi bi-pencil" aria-hidden="true"></i>Editar ficha</button>
+                <hr class="ui-separator">
+                <button type="button" class="ui-menu-item ui-menu-item-danger" role="menuitem" tabindex="-1"><i class="bi bi-trash3" aria-hidden="true"></i>Excluir</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="ui-demo">
+        <h2>Dialog e Alert dialog</h2>
+        <p>Confirmação antes de excluir, com o foco começando em Cancelar.</p>
+        <div class="ui-demo-row">
+            <button class="btn btn-secondary" type="button" data-dialog-open="#demo-dialog">Abrir diálogo</button>
+            <form method="get" action="{{ url_for('componentes') }}" data-confirm="Excluir Ana Souza?" data-confirm-text="A ficha e todas as avaliações serão apagadas. Não dá para desfazer." data-confirm-action="Excluir paciente">
+                <button class="btn btn-danger" type="submit"><i class="bi bi-trash3" aria-hidden="true"></i> Excluir paciente</button>
+            </form>
+        </div>
+        <dialog class="ui-dialog" id="demo-dialog" aria-labelledby="demo-dialog-title">
+            <h2 id="demo-dialog-title">Agendar retorno</h2>
+            <p>Escolha a data da próxima avaliação.</p>
+            <div class="field" style="margin-top:16px">
+                <label for="demo-data">Data</label>
+                <input id="demo-data" type="date">
+            </div>
+            <div class="ui-dialog-footer">
+                <button class="btn btn-secondary" type="button" data-dialog-close>Cancelar</button>
+                <button class="btn" type="button" data-dialog-close data-toast="Retorno agendado.">Agendar retorno</button>
+            </div>
+        </dialog>
+    </section>
+
+    <section class="ui-demo">
+        <h2>Toast</h2>
+        <p>As mensagens do sistema aparecem no canto e somem sozinhas; erros ficam até você fechar.</p>
+        <div class="ui-demo-row">
+            <button class="btn btn-secondary" type="button" data-toast="Avaliação registrada.">Sucesso</button>
+            <button class="btn btn-secondary" type="button" data-toast="Avaliação excluída." data-toast-type="info">Informação</button>
+            <button class="btn btn-secondary" type="button" data-toast="Peso e estatura são obrigatórios." data-toast-type="error">Erro</button>
+        </div>
+    </section>
+
+    <section class="ui-demo">
+        <h2>Skeleton</h2>
+        <p>Espaço reservado enquanto algo carrega.</p>
+        <div style="display:flex;gap:14px;align-items:center">
+            <span class="ui-skeleton" style="width:44px;height:44px;border-radius:50%"></span>
+            <div style="flex:1;display:grid;gap:8px">
+                <span class="ui-skeleton" style="height:14px;width:60%"></span>
+                <span class="ui-skeleton" style="height:14px;width:40%"></span>
+            </div>
+        </div>
+    </section>
+
+    <section class="ui-demo ui-demo-wide">
+        <h2>Tabs</h2>
+        <p>Setas esquerda e direita trocam de aba.</p>
+        <div class="ui-tabs">
+            <div class="ui-tabs-list" role="tablist" aria-label="Exemplo">
+                <button type="button" class="ui-tabs-trigger" role="tab" id="dt-1" aria-controls="dp-1" aria-selected="true">Medidas</button>
+                <button type="button" class="ui-tabs-trigger" role="tab" id="dt-2" aria-controls="dp-2" aria-selected="false" tabindex="-1">Perímetros</button>
+                <button type="button" class="ui-tabs-trigger" role="tab" id="dt-3" aria-controls="dp-3" aria-selected="false" tabindex="-1">Dobras</button>
+            </div>
+            <div class="ui-tabs-panel" role="tabpanel" id="dp-1" aria-labelledby="dt-1" tabindex="0"><p class="muted" style="margin:0">Peso 72,4 kg · Estatura 168 cm · IMC 25,65</p></div>
+            <div class="ui-tabs-panel" role="tabpanel" id="dp-2" aria-labelledby="dt-2" tabindex="0" hidden><p class="muted" style="margin:0">Cintura 84 cm · Quadril 101 cm · Pescoço 34 cm</p></div>
+            <div class="ui-tabs-panel" role="tabpanel" id="dp-3" aria-labelledby="dt-3" tabindex="0" hidden><p class="muted" style="margin:0">Tricipital 18 mm · Subescapular 16 mm</p></div>
+        </div>
+    </section>
+</div>
+{% endblock %}

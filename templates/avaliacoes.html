@@ -107,8 +107,10 @@
                             <i class="bi bi-file-earmark-text" aria-hidden="true"></i><span class="label-text">Relatório</span>
                         </a>
                         <form method="post" action="{{ url_for('avaliacoes.excluir_avaliacao', id=a.id) }}"
-                              onsubmit="return confirm('Deseja realmente excluir esta avaliação?')">
-                            <button class="btn btn-sm btn-danger btn-icon" type="submit" aria-label="Excluir avaliação de {{ a.data.strftime('%d/%m/%Y') }}" title="Excluir">
+                              data-confirm="Excluir a avaliação de {{ a.data.strftime('%d/%m/%Y') }}?"
+                              data-confirm-text="As medidas e os índices desta data saem do histórico. Não dá para desfazer."
+                              data-confirm-action="Excluir avaliação">
+                            <button class="btn btn-sm btn-danger btn-icon" type="submit" aria-label="Excluir avaliação de {{ a.data.strftime('%d/%m/%Y') }}" data-tooltip="Excluir">
                                 <i class="bi bi-trash3" aria-hidden="true"></i>
                             </button>
                         </form>
@@ -129,8 +131,13 @@
 
 <section class="section-block" aria-labelledby="ref-title">
     <h2 id="ref-title">Tabelas de referência</h2>
-    <div class="ref-grid">
-        <div class="ref">
+    <div class="ui-tabs">
+        <div class="ui-tabs-list" role="tablist" aria-label="Tabelas de referência">
+            <button type="button" class="ui-tabs-trigger" role="tab" id="tab-pc" aria-controls="ref-pc" aria-selected="true">Perímetro da cintura</button>
+            <button type="button" class="ui-tabs-trigger" role="tab" id="tab-rce" aria-controls="ref-rce" aria-selected="false" tabindex="-1">Cintura/estatura</button>
+            <button type="button" class="ui-tabs-trigger" role="tab" id="tab-rcq" aria-controls="ref-rcq" aria-selected="false" tabindex="-1">Cintura/quadril</button>
+        </div>
+        <div class="ref ui-tabs-panel" role="tabpanel" id="ref-pc" aria-labelledby="tab-pc" tabindex="0">
             <h3>Perímetro da cintura</h3>
             <table>
                 <thead><tr><th scope="col">Sexo</th><th scope="col">Risco aumentado</th><th scope="col">Substancialmente aumentado</th></tr></thead>
@@ -140,7 +147,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="ref">
+        <div class="ref ui-tabs-panel" role="tabpanel" id="ref-rce" aria-labelledby="tab-rce" tabindex="0" hidden>
             <h3>Relação cintura/estatura</h3>
             <table>
                 <thead><tr><th scope="col">RCE</th><th scope="col">Classificação</th></tr></thead>
@@ -150,7 +157,7 @@
                 </tbody>
             </table>
         </div>
-        <div class="ref">
+        <div class="ref ui-tabs-panel" role="tabpanel" id="ref-rcq" aria-labelledby="tab-rcq" tabindex="0" hidden>
             <h3>Relação cintura/quadril</h3>
             <table>
                 <thead><tr><th scope="col">Sexo</th><th scope="col">Risco elevado</th></tr></thead>

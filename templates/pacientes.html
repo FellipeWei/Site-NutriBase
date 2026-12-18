@@ -10,8 +10,15 @@
 </div>
 
 {% if pacientes %}
+<div class="table-toolbar">
+    <div class="ui-input-icon">
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input type="search" placeholder="Filtrar pacientes" aria-label="Filtrar pacientes" data-table-filter="#tabela-pacientes">
+    </div>
+    <span class="count" aria-live="polite"></span>
+</div>
 <div class="table-wrap">
-    <table class="data-table">
+    <table class="data-table" id="tabela-pacientes">
         <thead>
             <tr><th scope="col">Nome</th><th scope="col" class="hide-sm">Contato</th><th scope="col" class="hide-sm">Objetivo</th><th scope="col"><span class="sr-only">Ações</span></th></tr>
         </thead>
@@ -31,11 +38,14 @@
                     <a class="btn btn-sm btn-secondary" href="{{ url_for('avaliacoes.listar_avaliacoes', paciente_id=p.id) }}">
                         <i class="bi bi-clipboard2-pulse" aria-hidden="true"></i><span class="label-text">Avaliações</span>
                     </a>
-                    <a class="btn btn-sm btn-ghost btn-icon" href="{{ url_for('pacientes.editar_paciente', id=p.id) }}" aria-label="Editar {{ p.nome }}" title="Editar">
+                    <a class="btn btn-sm btn-ghost btn-icon" href="{{ url_for('pacientes.editar_paciente', id=p.id) }}" aria-label="Editar {{ p.nome }}" data-tooltip="Editar ficha">
                         <i class="bi bi-pencil" aria-hidden="true"></i>
                     </a>
-                    <form method="post" action="{{ url_for('pacientes.excluir_paciente', id=p.id) }}" onsubmit="return confirm('Excluir este paciente?')">
-                        <button class="btn btn-sm btn-danger btn-icon" type="submit" aria-label="Excluir {{ p.nome }}" title="Excluir">
+                    <form method="post" action="{{ url_for('pacientes.excluir_paciente', id=p.id) }}"
+                          data-confirm="Excluir {{ p.nome }}?"
+                          data-confirm-text="A ficha e todas as avaliações deste paciente serão apagadas. Não dá para desfazer."
+                          data-confirm-action="Excluir paciente">
+                        <button class="btn btn-sm btn-danger btn-icon" type="submit" aria-label="Excluir {{ p.nome }}" data-tooltip="Excluir">
                             <i class="bi bi-trash3" aria-hidden="true"></i>
                         </button>
                     </form>

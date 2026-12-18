@@ -29,6 +29,21 @@ def create_app():
         # Lê o tema do cookie. Se não existir, assume 'light'.
         g.theme = request.cookies.get('theme', 'light')
 
+    # Lista enxuta de pacientes para a busca rápida (Ctrl+K) do cabeçalho
+    @app.context_processor
+    def inject_command_pacientes():
+        uid = session.get('user_id')
+        if not uid:
+            return {'cmd_pacientes': []}
+        from models.paciente import Paciente
+        pacs = Paciente.query.filter_by(usuario_id=uid).order_by(Paciente.nome).limit(200).all()
+        return {'cmd_pacientes': pacs}
+
+    # Vitrine dos componentes no padrão shadcn/ui
+    @app.route('/componentes')
+    def componentes():
+        return render_template('componentes.html')
+
     # Rota para ALTERNAR o tema e definir o cookie (action do botão)
     @app.route('/toggle_theme')
     def toggle_theme():

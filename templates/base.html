@@ -3,59 +3,66 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>NutriBase - {{ title if title else '' }}</title>
+    <title>{% block title %}NutriBase{% endblock %} · NutriBase</title>
+    <meta name="description" content="NutriBase: cadastro de pacientes e avaliação antropométrica para nutricionistas.">
+    <meta name="theme-color" content="{% if g.theme == 'dark' %}#0e171b{% else %}#f7f9fa{% endif %}">
+    <link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
 
-    <!-- 🔑 1. CSS DO BOOTSTRAP (ADICIONADO PRIMEIRO) -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" xintegrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
-    
-    <!-- 🔑 2. BOOTSTRAP ICONS (JÁ INCLUÍDO ANTERIORMENTE) -->
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-
-    <!-- Links para Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300..800&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-    
-    <!-- 🔑 3. SEU CSS CUSTOMIZADO (ADICIONADO POR ÚLTIMO PARA SOBRESCREVER) -->
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Funnel+Display:wght@400;500;600&family=Funnel+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script>
+        /* Esconde só os elementos da entrada até o GSAP assumir; se algo falhar, mostra tudo em 2,5 s. */
+        (function (d) {
+            if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+            d.documentElement.classList.add('js-anim');
+            setTimeout(function () { if (!window.__nbAnim) d.documentElement.classList.remove('js-anim'); }, 2500);
+        })(document);
+    </script>
 </head>
-<body>
+<body class="{% block body_class %}{% endblock %}">
+    <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+    {% set ep = request.endpoint or '' %}
+    <div class="scroll-progress" aria-hidden="true"><span></span></div>
     <header class="topbar">
-        <div class="container">
-            <a class="brand" href="{{ url_for('index_page') }}">
-                <img src="{{ url_for('static', filename='logo.png') }}"  
-                     class="logo-img">
-            <a class="brand" href="{{ url_for('index_page') }}">NutriBase</a>
-            <nav>
+        <div class="wrap topbar-inner">
+            <a class="brand" href="{{ url_for('index_page') }}" translate="no">
+                <img src="{{ url_for('static', filename='logo.png') }}" alt="" width="40" height="31" class="brand-logo">
+                <span>NutriBase</span>
+            </a>
+
+            <nav class="nav" aria-label="Principal">
                 {% if session.get('user_id') %}
-                <a href="{{ url_for('usuarios.dashboard') }}">Painel</a>
-                <a href="{{ url_for('pacientes.listar_pacientes') }}">Pacientes</a>
+                <a href="{{ url_for('usuarios.dashboard') }}" {% if ep == 'usuarios.dashboard' %}aria-current="page"{% endif %}>Painel</a>
+                <a href="{{ url_for('pacientes.listar_pacientes') }}" {% if ep.startswith('pacientes.') or ep.startswith('avaliacoes.') %}aria-current="page"{% endif %}>Pacientes</a>
                 <a href="{{ url_for('usuarios.logout') }}">Sair</a>
                 {% else %}
-                <a href="{{ url_for('usuarios.login_page') }}">Entrar</a>
-                <a href="{{ url_for('usuarios.register_page') }}">Registrar</a>
+                <a href="{{ url_for('usuarios.login_page') }}" {% if ep == 'usuarios.login_page' %}aria-current="page"{% endif %}>Entrar</a>
+                <a class="btn btn-sm" href="{{ url_for('usuarios.register_page') }}">Criar conta</a>
                 {% endif %}
-                
-                <!-- BOTÃO DE ALTERNÂNCIA DE TEMA -->
-                <a href="{{ url_for('toggle_theme') }}" class="theme-switch-btn" aria-label="Alternar tema">
-                    {% if g.theme == 'dark' %}
-                        <!-- Ícone da Lua -->
-                        <i class="bi bi-moon-fill icon-moon"></i>
-                    {% else %}
-                        <!-- Ícone do Sol -->
-                        <i class="bi bi-sun icon-sun"></i>
-                    {% endif %}
+
+                <a href="{{ url_for('toggle_theme') }}" class="theme-toggle"
+                   aria-label="{% if g.theme == 'dark' %}Mudar para tema claro{% else %}Mudar para tema escuro{% endif %}">
+                    {% if g.theme == 'dark' %}<i class="bi bi-sun" aria-hidden="true"></i>{% else %}<i class="bi bi-moon" aria-hidden="true"></i>{% endif %}
                 </a>
             </nav>
         </div>
     </header>
 
-    <main class="container">
+    <main id="conteudo" class="{% block main_class %}wrap page{% endblock %}">
         {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
-        <div class="flash-area">
+        <div class="flash-area {% block flash_class %}{% endblock %}" role="status" aria-live="polite">
             {% for category, msg in messages %}
-            <div class="flash {{ category }}">{{ msg }}</div>
+            <div class="flash flash-{{ category }}">
+                {% if category in ['error', 'danger'] %}<i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+                {% elif category == 'success' %}<i class="bi bi-check-circle" aria-hidden="true"></i>
+                {% else %}<i class="bi bi-info-circle" aria-hidden="true"></i>{% endif %}
+                <span>{{ msg }}</span>
+            </div>
             {% endfor %}
         </div>
         {% endif %}
@@ -63,41 +70,43 @@
         {% block content %}{% endblock %}
     </main>
 
-<footer class="footer">
-    <div class="container footer-content-wrap"> 
-        <div class="footer-section footer-brand-section">
-            <a class="brand" href="{{ url_for('usuarios.dashboard') }}">NutriBase</a>
-            <p>Projeto acadêmico de nutrição e acompanhamento.</p>
+    <footer class="footer">
+        <div class="wrap footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="{{ url_for('index_page') }}" translate="no">
+                    <img src="{{ url_for('static', filename='logo.png') }}" alt="" width="40" height="31" class="brand-logo">
+                    <span>NutriBase</span>
+                </a>
+                <p>Projeto acadêmico de nutrição e acompanhamento de pacientes.</p>
+            </div>
+            <div class="footer-col">
+                <h2>Navegação</h2>
+                <a href="{{ url_for('usuarios.dashboard') }}">Painel</a>
+                <a href="{{ url_for('pacientes.listar_pacientes') }}">Pacientes</a>
+            </div>
+            <div class="footer-col">
+                <h2>Contato</h2>
+                <a href="mailto:suporte@nutribase.com">suporte@nutribase.com</a>
+            </div>
+            <div class="footer-col">
+                <h2>Legal</h2>
+                <a href="#">Termos de Uso</a>
+                <a href="#">Política de Privacidade</a>
+            </div>
         </div>
-        
-        <div class="footer-section">
-            <h4>Navegação</h4>
-            <a href="{{ url_for('usuarios.dashboard') }}">Painel</a>
-            <a href="{{ url_for('pacientes.listar_pacientes') }}">Pacientes</a>
+        <div class="wrap footer-bottom">
+            <p>&copy; NutriBase. Todos os direitos reservados.</p>
         </div>
+    </footer>
 
-        <div class="footer-section">
-            <h4>Contato</h4>
-            <p>Email: suporte@nutribase.com</p>
-            <p>Telefone: (00) 1234-5678</p>
-        </div>
-
-        <div class="footer-section">
-            <h4>Legal</h4>
-            <a href="#">Termos de Uso</a>
-            <a href="#">Política de Privacidade</a>
-        </div>
-
-    </div>
-    <div class="footer-bottom">
-        <div class="container">
-            <p>&copy; NutriBase - Todos os direitos reservados.</p>
-        </div>
-    </div>
-</footer>
-
-<!-- 🔑 4. JS DO BOOTSTRAP (ADICIONADO AO FIM DO BODY) -->
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" xintegrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
-
+    <script src="{{ url_for('static', filename='vendor/gsap/gsap.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='vendor/gsap/ScrollTrigger.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='vendor/gsap/SplitText.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='vendor/gsap/DrawSVGPlugin.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='vendor/gsap/Physics2DPlugin.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='vendor/gsap/Draggable.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='vendor/gsap/InertiaPlugin.min.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/animacoes.js') }}" defer></script>
+    <script src="{{ url_for('static', filename='js/frutas.js') }}" defer></script>
 </body>
 </html>

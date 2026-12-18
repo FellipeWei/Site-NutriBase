@@ -1,0 +1,18 @@
+{# Número no formato brasileiro: 25.75 -> 25,75 #}
+{% macro n(valor, casas=2) -%}
+{%- if valor is none -%}—{%- else -%}{{ ("%." ~ casas ~ "f")|format(valor)|replace('.', ',') }}{%- endif -%}
+{%- endmacro %}
+
+{# Etiqueta de risco: a cor acompanha o texto, nunca o substitui #}
+{% macro risco(texto) -%}
+{%- set t = (texto or '')|lower -%}
+{%- if 'grave' in t or 'moderado' in t or 'elevado' in t or 'gordura abdominal' in t -%}
+<span class="tag tag-danger">{{ texto }}</span>
+{%- elif 'aumentado' in t -%}
+<span class="tag tag-warn">{{ texto }}</span>
+{%- elif 'baixo' in t -%}
+<span class="tag tag-ok">{{ texto }}</span>
+{%- else -%}
+<span class="tag">{{ texto }}</span>
+{%- endif -%}
+{%- endmacro %}

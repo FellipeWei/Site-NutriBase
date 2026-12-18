@@ -1,17 +1,35 @@
 {% extends 'base.html' %}
+{% block title %}Criar conta{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main_class %}{% endblock %}
 {% block content %}
-    <div class="card">
-        <h2>Registrar</h2>
-        <form method="post" action="{{ url_for('usuarios.register') }}">
-            <label>Nome</label>
-            <input type="text" name="nome" required>
-            <label>Email</label>
-            <input type="email" name="email" required>
-            <label>Senha</label>
-            <input type="password" name="senha" required>
-            <label>CRN (opcional)</label>
-            <input type="text" name="crn">
-            <button class="btn" type="submit">Criar Conta</button>
-        </form>
+<div class="auth">
+    <div class="auth-form">
+        <div class="auth-form-inner">
+            <h1>Criar conta</h1>
+            <p class="lead">Leva um minuto. O CRN pode ser informado depois.</p>
+            <form method="post" action="{{ url_for('usuarios.register') }}">
+                <div class="field">
+                    <label for="nome">Nome completo</label>
+                    <input id="nome" type="text" name="nome" autocomplete="name" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="email">E-mail</label>
+                    <input id="email" type="email" name="email" autocomplete="email" spellcheck="false" placeholder="voce@clinica.com.br…" required>
+                </div>
+                <div class="field">
+                    <label for="senha">Senha</label>
+                    <input id="senha" type="password" name="senha" autocomplete="new-password" required>
+                </div>
+                <div class="field">
+                    <label for="crn">CRN <span class="muted">(opcional)</span></label>
+                    <input id="crn" type="text" name="crn" spellcheck="false" placeholder="CRN-4 12345…">
+                </div>
+                <button class="btn btn-lg btn-block" type="submit">Criar conta</button>
+            </form>
+            <p class="switch">Já tem conta? <a href="{{ url_for('usuarios.login_page') }}">Entrar</a></p>
+        </div>
     </div>
+    {% include '_auth_aside.html' %}
+</div>
 {% endblock %}

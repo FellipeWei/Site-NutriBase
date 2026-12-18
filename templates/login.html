@@ -1,14 +1,27 @@
 {% extends 'base.html' %}
+{% block title %}Entrar{% endblock %}
+{% block body_class %}auth-page{% endblock %}
+{% block main_class %}{% endblock %}
 {% block content %}
-    <div class="card">
-        <h2>Login</h2>
-        <form method="post" action="{{ url_for('usuarios.login') }}">
-            <label>Email</label>
-            <input type="email" name="email" required>
-            <label>Senha</label>
-            <input type="password" name="senha" required>
-            <button class="btn" type="submit">Entrar</button>
-        </form>
-        <p>Não tem conta? <a href="{{ url_for('usuarios.register_page') }}">Registre-se</a></p>
+<div class="auth">
+    <div class="auth-form">
+        <div class="auth-form-inner">
+            <h1>Entrar</h1>
+            <p class="lead">Acesse seus pacientes e avaliações.</p>
+            <form method="post" action="{{ url_for('usuarios.login') }}">
+                <div class="field">
+                    <label for="email">E-mail</label>
+                    <input id="email" type="email" name="email" autocomplete="email" spellcheck="false" placeholder="voce@clinica.com.br…" required autofocus>
+                </div>
+                <div class="field">
+                    <label for="senha">Senha</label>
+                    <input id="senha" type="password" name="senha" autocomplete="current-password" required>
+                </div>
+                <button class="btn btn-lg btn-block" type="submit">Entrar</button>
+            </form>
+            <p class="switch">Ainda não tem conta? <a href="{{ url_for('usuarios.register_page') }}">Criar conta</a></p>
+        </div>
     </div>
+    {% include '_auth_aside.html' %}
+</div>
 {% endblock %}
